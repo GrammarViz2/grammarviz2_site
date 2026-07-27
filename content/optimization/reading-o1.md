@@ -1,5 +1,5 @@
 ---
-title: "SAX discretization parameters optimization"
+title: "SAX parameter selection via grammar reduction"
 weight: 101
 pagekind: "reading"
 summary: "The theory behind the GrammarViz 3.0 parameter sampler: SAX approximation error, grammar cover, rule pruning, and the reduction coefficient."

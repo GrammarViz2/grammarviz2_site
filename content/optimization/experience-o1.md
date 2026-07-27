@@ -1,5 +1,5 @@
 ---
-title: "SAX discretization parameters optimization"
+title: "SAX parameter optimization with the GUI sampler"
 weight: 1
 pagekind: "tutorial"
 summary: "Finding optimal discretization parameters for motif and discord discovery with the GrammarViz 3.0 GUI sampler."

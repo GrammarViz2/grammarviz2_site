@@ -1,7 +1,7 @@
 baseURL = "https://grammarviz2.github.io/grammarviz2_site/"
 defaultContentLanguage = "en"
 title = "GrammarViz"
-enableGitInfo = false
+enableGitInfo = true
 enableRobotsTXT = true
 
 # GitHub Pages serves this project site under /grammarviz2_site/
