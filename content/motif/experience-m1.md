@@ -1,5 +1,5 @@
 ---
-title: "Time series recurrent pattern (motif) discovery using GUI"
+title: "Variable-length motif discovery in the GUI"
 weight: 2
 pagekind: "tutorial"
 summary: "Discover recurrent time series patterns using the GrammarViz 3.0 graphical user interface"

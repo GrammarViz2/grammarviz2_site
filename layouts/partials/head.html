@@ -5,9 +5,10 @@
 {{ $desc := or .Description .Params.summary site.Params.description | plainify | truncate 155 }}
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $desc }}">
-<link rel="canonical" href="{{ .Permalink }}">
-{{ with site.Params.google_site_verification }}<meta name="google-site-verification" content="{{ . }}">
+{{ if ne .Kind "404" }}<link rel="canonical" href="{{ .Permalink }}">
+{{ end }}{{ with site.Params.google_site_verification }}<meta name="google-site-verification" content="{{ . }}">
 {{ end }}<link rel="icon" href="{{ "favicon.ico" | relURL }}">
+{{ with .OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ .Permalink }}">{{ end }}
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,30 +28,48 @@
 {{ end }}
 
 <!-- Open Graph / Twitter cards -->
-{{ $ogImage := printf "images/%s" site.Params.ogimage | absURL }}
-<meta property="og:site_name" content="{{ site.Title }}">
+{{ $ogImage := printf "images/%s" (or .Params.ogimage site.Params.ogimage) | absURL }}
+{{ if ne .Kind "404" }}<meta property="og:site_name" content="{{ site.Title }}">
 <meta property="og:title" content="{{ $title }}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{{ if .IsHome }}website{{ else }}article{{ end }}">
 <meta property="og:url" content="{{ .Permalink }}">
 <meta property="og:description" content="{{ $desc }}">
 <meta property="og:image" content="{{ $ogImage }}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ $title }}">
 <meta name="twitter:description" content="{{ $desc }}">
-<meta name="twitter:image" content="{{ $ogImage }}">
+<meta name="twitter:image" content="{{ $ogImage }}">{{ end }}
 
 {{ if .IsHome }}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
+  "@type": ["SoftwareApplication", "SoftwareSourceCode"],
   "name": {{ site.Title }},
   "description": {{ site.Params.description }},
   "url": {{ site.BaseURL }},
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Cross-platform (Java)",
-  "offers": { "@type": "Offer", "price": "0" },
+  "softwareVersion": {{ index (split site.Params.maven ":") 2 }},
+  "license": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
+  "author": { "@type": "Person", "name": "Pavel Senin" },
+  "screenshot": {{ $ogImage }},
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "codeRepository": {{ site.Params.github }}
+}
+</script>
+{{ end }}
+{{ if and (not .IsHome) (ne .Kind "404") }}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": {{ .Title }},
+  "description": {{ $desc }},
+  "url": {{ .Permalink }},
+  "image": {{ $ogImage }},
+  "author": { "@type": "Person", "name": "Pavel Senin" },
+  "isPartOf": { "@type": "WebSite", "name": {{ site.Title }}, "url": {{ site.BaseURL }} }
 }
 </script>
 {{ end }}

@@ -1,5 +1,5 @@
 ---
-title: "Time series recurrent pattern (motif) discovery using CLI"
+title: "Variable-length motif discovery from the CLI"
 weight: 3
 pagekind: "tutorial"
 summary: "Discover recurrent time series patterns using the GrammarViz 3.0 command line interface"
