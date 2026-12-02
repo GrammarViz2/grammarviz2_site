@@ -1,4 +1,6 @@
 # Build the Hugo site and deploy it to GitHub Pages on every push to master.
+# Pull requests run the same `build` job (it's a required check on master)
+# but skip the Pages steps and never deploy.
 # Uses the official GitHub Pages Actions (artifact deploy) — no gh-pages branch,
 # no deploy commits, no PAT.
 name: Deploy Hugo site to Pages
@@ -6,17 +8,18 @@ name: Deploy Hugo site to Pages
 on:
   push:
     branches: [master]
+  pull_request:
+    branches: [master]
   workflow_dispatch:
 
-# Allow GITHUB_TOKEN to deploy to Pages, and serialize concurrent deploys.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# Deploys are serialized and never cancelled; PR builds get their own
+# per-PR group so they don't queue behind deploys, and supersede each other.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:
@@ -25,6 +28,9 @@ defaults:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     env:
       HUGO_VERSION: 0.163.3
     steps:
@@ -38,6 +44,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Configure Pages
+        if: github.event_name != 'pull_request'
         id: pages
         uses: actions/configure-pages@v5
       - name: Build
@@ -47,13 +54,18 @@ jobs:
         # plain http for this repo, which used to leak into sitemap/canonical URLs
         run: hugo --gc --minify
       - name: Upload artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./public
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
