@@ -1,15 +1,10 @@
-GrammarViz website
-==================
+# GrammarViz website
 
-Source for the GrammarViz project site, published at
-<https://grammarviz2.github.io/grammarviz2_site/>.
-For the application itself see <https://github.com/GrammarViz2/grammarviz2_src>.
+Hugo source of the GrammarViz project site, published at
+<https://grammarviz2.github.io/grammarviz2_site/>. The application itself lives in
+[grammarviz2_src](https://github.com/GrammarViz2/grammarviz2_src).
 
-Built with [Hugo](https://gohugo.io/) (extended). The previous Jekyll/Morea
-stack has been retired — content now lives as plain Markdown under `content/`.
-
-Layout
-------
+## Layout
 
 ```
 hugo.toml              site config (baseURL is the GitHub Pages subpath)
@@ -21,30 +16,26 @@ layouts/               templates, partials, shortcodes, render hooks
 static/images/         figures and screenshots
 ```
 
-Develop
--------
+## Preview and build
+
+The site needs [Hugo](https://gohugo.io/) extended; CI uses version 0.163.3.
 
 ```
 hugo server            # live preview at http://localhost:1313/grammarviz2_site/
+hugo --gc --minify     # static site is written to public/ (ignored by git)
 ```
 
-Build & deploy
---------------
+## Deploy
 
-```
-hugo --gc --minify     # static site is emitted to public/
-```
+The [Deploy Hugo site to Pages](.github/workflows/hugo.yml) workflow builds the site on
+every push to `master` and deploys it with the GitHub Pages actions; there is no
+`gh-pages` branch to update. Pull requests run the same build as a check but do not deploy.
 
-GitHub Pages serves the `gh-pages` branch. To publish, build and push the
-contents of `public/` to `gh-pages` (e.g. with a worktree or
-`peaceiris/actions-gh-pages`). Do not edit `gh-pages` by hand.
-
-Writing content
-----------------
+## Writing content
 
 - Figures: `{{< fig src="name.png" w="800" alt="…" >}}` (images live in
   `static/images/`). Markdown `![alt](name.png)` works too.
 - Math: write `$$ … $$` (display) and `\( … \)` (inline); MathJax loads
   automatically on pages that contain math.
 - A module is a folder with `_index.md` (the section landing page) plus one
-  Markdown file per tutorial/reading; `weight` controls ordering.
+  Markdown file per tutorial or reading; `weight` controls the order.
