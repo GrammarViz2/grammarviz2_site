@@ -155,7 +155,7 @@ The remaining RRA discords, however, differ from the brute-force and HOT SAX res
 
 ### 2.4. Wall-clock scaling: RRA vs HOT-SAX
 
-The CLI examples above compare **distance-call counts** on ecg0606 (2,299 points). That metric shows search efficiency, but users also care about **end-to-end wall time**, which for RRA includes parallel SAX, Re-Pair, and interval construction. The pinned benchmark uses GrammarViz **3.0.4** / jmotif-sax **2.0.1**, one discord (`k = 1`), `seed = 0`, numerosity **NONE**, and z-normalization threshold **0.01**. **Latest numbers are regenerated in the [jmotif-conformance README](https://github.com/jMotif/jmotif-conformance#rra-vs-hot-sax-wall-clock-informative-not-conformance)** (`./scripts/bench_rra_hotsax.sh --update-readme`); ratios below **1.0×** mean RRA was faster on that row.
+The CLI examples above compare **distance-call counts** on ecg0606 (2,299 points). That metric shows search efficiency, but users also care about **end-to-end wall time**, which for RRA includes parallel SAX, Re-Pair, and interval construction. The pinned benchmark uses GrammarViz **3.0.4** / jmotif-sax **2.0.1**, one discord (`k = 1`), `seed = 0`, numerosity **NONE**, and z-normalization threshold **0.01**. **Latest numbers are regenerated in the [jmotif-conformance README](https://github.com/jMotif/jmotif-conformance#rra-vs-hot-sax-wall-clock-benchmark)** (`./scripts/bench_rra_hotsax.sh --update-readme`); ratios below **1.0×** mean RRA was faster on that row.
 
 On the ecg0606 excerpt, HOT-SAX usually wins wall-clock: RRA’s grammar setup dominates at a few thousand points even though distance-call counts still favor RRA (§2.2–§2.3). On long ECG-like series in that benchmark, RRA is several times faster from roughly **50k points** upward; at **~15k** either algorithm can lead depending on parameters and the series.
 
@@ -168,7 +168,7 @@ On the ecg0606 excerpt, HOT-SAX usually wins wall-clock: RRA’s grammar setup d
 - **Avoid exact periodic tiling** of a short excerpt (e.g. repeating ecg0606 verbatim). HOT-SAX can degenerate (very long run, zero discords reported) when every cycle is an exact clone; the 50k/100k rows above tile **chfdbchf15** with a tiny per-cycle drift instead.
 - **Top positions may differ** on long tiled runs even when both algorithms find a valid discord — different search spaces, not necessarily a bug.
 
-For reproducibility and the full benchmark tables, see the [conformance README](https://github.com/jMotif/jmotif-conformance#rra-vs-hot-sax-wall-clock-informative-not-conformance) (regenerate with `./scripts/bench_rra_hotsax.sh --update-readme`).
+For reproducibility and the full benchmark tables, see the [conformance README](https://github.com/jMotif/jmotif-conformance#rra-vs-hot-sax-wall-clock-benchmark) (regenerate with `./scripts/bench_rra_hotsax.sh --update-readme`).
 
 ## 3. Auxiliary files
 
