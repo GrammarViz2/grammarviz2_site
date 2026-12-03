@@ -18,11 +18,11 @@ We use the `ann_gun_CentroidA` dataset that ships with GrammarViz (`data/ann_gun
 
 ## 3. Selecting the sampling interval and parameter ranges
 
-Load the dataset and select a *training interval* for the sampler by dragging over the plot. Two rules of thumb: prefer an interval that reflects the signal's normal, repetitive behavior (avoid anomalous episodes — they bias the grammar toward one-off rules), and keep it short for a long series, since the sampler infers a grammar for every grid point:
+Load the dataset and click "Guess". GrammarViz first shows a short note on how the guesser picks parameters; close it, then select a *training interval* for the sampler by dragging over the plot from left to right. Two rules of thumb: prefer an interval that reflects the signal's normal, repetitive behavior (avoid anomalous episodes — they bias the grammar toward one-off rules), and keep it short for a long series, since the sampler infers a grammar for every grid point:
 
 {{< fig src="ann-sampling0.png" w="800" alt="Selecting the sampling interval over a regular stretch of the signal" >}}
 
-Click "Guess" to open the sampler dialog. It shows the selected interval and lets you configure the minimal rule cover threshold and, for each of the three parameters, the MIN / MAX / STEP of the sampling grid:
+Releasing the mouse opens the sampler dialog. It shows the selected interval and lets you configure the minimal rule cover threshold and, for each of the three parameters, the MIN / MAX / STEP of the sampling grid:
 
 {{< fig src="ann-sampling1.png" w="800" alt="The sampler dialog: interval range, minimal cover threshold, and window/PAA/alphabet grid boundaries" >}}
 
@@ -30,7 +30,7 @@ The defaults are sensible for a first pass. For the window range, anything from 
 
 ## 4. The sampling process
 
-Click "Sample" and the sampler sweeps the grid, inferring, pruning, and scoring a grammar per point; the status bar tracks progress and the run can be interrupted at any time — the best point found so far is kept:
+Click "OK" and the sampler sweeps the grid, inferring, pruning, and scoring a grammar per point. Since GrammarViz 3.0.6 a progress bar next to the **Stop!** button counts the grid points done; **Stop!** ends the run early and keeps the best point found so far:
 
 {{< fig src="ann-sampling2.png" w="800" alt="The sampler sweeping the parameter grid; progress reported in the status bar" >}}
 
