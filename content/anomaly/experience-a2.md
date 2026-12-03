@@ -50,7 +50,7 @@ Usage: <main class> [options]
     --gi, -g
       GI algorithm to use
       Default: Sequitur
-      Possible Values: [Sequitur, RePair]
+      Possible Values: [Sequitur, Re-Pair]
     --help, -h
 
     --output, -o
@@ -157,7 +157,7 @@ The remaining RRA discords, however, differ from the brute-force and HOT SAX res
 
 The CLI examples above compare **distance-call counts** on ecg0606 (2,299 points). That metric shows search efficiency, but users also care about **end-to-end wall time**, which for RRA includes parallel SAX, RePair, and interval construction. The pinned benchmark uses GrammarViz **3.0.6** / jmotif-sax **2.0.3**, one discord (`k = 1`), `seed = 0`, numerosity **NONE**, and z-normalization threshold **0.01**. **Latest numbers are regenerated in the [jmotif-conformance README](https://github.com/jMotif/jmotif-conformance#rra-vs-hot-sax-wall-clock-benchmark)** (`./scripts/bench_rra_hotsax.sh --update-readme`); ratios below **1.0×** mean RRA was faster on that row.
 
-In the current tables HOT-SAX has the lower wall-clock on every row: about 3–4× lower on ecg0606 and on the 15k-point chfdbchf15, within about 10–20% at 50k points, and about 2× lower at 100k points. Distance-call counts still favor RRA (§2.2–§2.3). With jmotif-sax 2.0.2 the long rows went the other way (RRA was 3–4× faster from 50k points up); jmotif-sax 2.0.3 made each HOT-SAX distance about 3× cheaper.
+In the current tables HOT-SAX has the lower wall-clock on every row: about 3–4× lower on ecg0606 and on the 15k-point chfdbchf15, within about 10% at 50k points, and about 2× lower at 100k points. Distance-call counts still favor RRA (§2.2–§2.3). With jmotif-sax 2.0.2 the long rows went the other way (RRA was 2.7–4.3× faster from 50k points up); jmotif-sax 2.0.3 made each HOT-SAX distance about 3× cheaper.
 
 **What drives the result.** HOT-SAX uses SAX-word frequencies to prune the sliding-window search but still walks the word index over the full series. RRA builds a RePair grammar and searches grammar-derived intervals: variable-length candidates whose count shrinks when the SAX string compresses well. On short series the upfront grammar work is not amortized. On long series the smaller candidate set narrows the gap, but with HOT-SAX's cheaper distances it no longer closes it in this benchmark. The outcome depends on `(window, PAA, alphabet)`, the hardware, and how repetitive the discretized series is.
 
