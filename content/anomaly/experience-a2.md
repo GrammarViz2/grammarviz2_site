@@ -288,7 +288,7 @@ df = data.frame(time = c(1:length(data$V1)), value = data$V1)
   theme(plot.title = element_text(size = rel(1.5)), axis.title.x = element_blank(), axis.title.y = element_blank(),
         axis.ticks.y = element_blank(), axis.text.y = element_blank())
 )
-red_line = df[417:(417+109),]
+red_line = df[418:(418+108),]
 p = p + geom_line(data = red_line, col = "red", lwd = 1.6)
 
 distances = read.csv(file = "ecg0606_distances.txt", header = F, sep = ",")

@@ -6,6 +6,8 @@ summary: "Finding optimal discretization parameters for motif and discord discov
 labels:
   - tutorial
 ---
+This tutorial uses the Sequitur grammar inference algorithm, but the GUI defaults to RePair, so before you start select Sequitur under Settings → GrammarViz options → GI Implementation.
+
 ## 1. Introduction
 
 Choosing the SAX discretization parameters — sliding window, PAA, and alphabet size — is the least pleasant part of grammar-based pattern discovery: set them poorly and the grammar either drowns in redundant rules or misses the structure entirely. GrammarViz 3.0 automates the choice with a parameter sampler built on the grammar-reduction heuristic described in the [companion reading]({{< ref "/optimization/reading-o1" >}}): it grids over the parameter space, prunes each candidate grammar, and keeps the parameter set whose pruned grammar describes the series most compactly. This tutorial walks through one full sampler session in the GUI.
@@ -26,7 +28,7 @@ Releasing the mouse opens the sampler dialog. It shows the selected interval and
 
 {{< fig src="ann-sampling1.png" w="800" alt="The sampler dialog: interval range, minimal cover threshold, and window/PAA/alphabet grid boundaries" >}}
 
-The defaults are sensible for a first pass. For the window range, anything from 10 up to roughly twice the length of the phenomenon you expect works; for PAA, 2–50; for the alphabet, 2–15. A grammar whose rules cover less than the threshold (default 0.99) of the interval is discarded as not describing the series in full.
+The defaults are sensible for a first pass. For the window range, anything from 10 up to roughly twice the length of the phenomenon you expect works; for PAA, 2–50; for the alphabet, 2–15. A grammar whose rules cover less than the threshold (default 0.98) of the interval is discarded as not describing the series in full.
 
 ## 4. The sampling process
 

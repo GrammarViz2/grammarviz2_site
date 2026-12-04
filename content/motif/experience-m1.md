@@ -6,6 +6,8 @@ summary: "Discover recurrent time series patterns using the GrammarViz 3.0 graph
 labels:
   - tutorial
 ---
+This tutorial uses the Sequitur grammar inference algorithm, but the GUI defaults to RePair, so before you start select Sequitur under Settings → GrammarViz options → GI Implementation.
+
 ## 1. Introduction
 
 We discuss two use cases that show how the GrammarViz GUI discovers time series patterns of variable length.
@@ -42,7 +44,7 @@ The discretization is configured by three numeric parameters: the sliding window
 
 ## 4. Variable-length recurrent pattern discovery
 
-We use the winding dataset in this example. Click "Browse...", select `winding.csv`, then "Load data" — the GUI plots the winding data. Now set the discretization parameters: window size 100, PAA size 4, alphabet size 3. Click "Discretize". At this point the GUI displays the inferred grammar rules.
+We use the winding dataset in this example. Click "Browse...", select `data/winding_col.txt` (the 2,500-point column #2 extract that ships with GrammarViz), then "Load data" — the GUI plots the winding data. Now set the discretization parameters: window size 100, PAA size 4, alphabet size 3. Click "Discretize". At this point the GUI displays the inferred grammar rules.
 
 Click the "Mean length" column header to sort the rule table in ascending order; click it again for descending. Select the rule with the longest mean length — the GUI shows that this rule spans about 353 points and is observed twice:
 

@@ -6,6 +6,8 @@ summary: "Discover anomalous time series patterns using the GrammarViz 3.0 graph
 labels:
   - tutorial
 ---
+Section 2 of this tutorial uses the Sequitur grammar inference algorithm, but the GUI defaults to RePair, so before you start select Sequitur under Settings → GrammarViz options → GI Implementation.
+
 ## 1. Introduction
 
 In this module we discuss anomaly detection in the QTDB 0606 ECG dataset. The database record can be downloaded from the [PhysioNet QT Database](https://physionet.org/content/qtdb/1.0.0/) and converted into text format with
@@ -32,11 +34,11 @@ This highlights the grammar rule that coincides with the true anomaly. Note the 
 
 ## 3. Variable-length approximate anomaly discovery with the rule density curve
 
-We use the same dataset. First, change the GI algorithm from Sequitur to Re-Pair: open "Settings", choose the "GI Implementation" tab, and toggle the Re-Pair algorithm:
+We use the same dataset. First, switch back to RePair: open Settings → GrammarViz options, choose the "GI Implementation" tab, and select RePair:
 
-{{< fig src="demo-ecg0606_02.png" w="800" alt="GrammarViz settings dialog with the Re-Pair grammar inference algorithm selected" >}}
+{{< fig src="demo-ecg0606_02.png" w="800" alt="GrammarViz settings dialog with the RePair grammar inference algorithm selected" >}}
 
-Click "Save" to apply. Set the SAX discretization parameters to sliding window 100, PAA 5, and alphabet 5, and click "Discretize" to infer a Re-Pair grammar. Then click the "Rules density" button:
+Click "Save" to apply. Set the SAX discretization parameters to sliding window 100, PAA 5, and alphabet 5, and click "Discretize" to infer a RePair grammar. Then click the "Rules density" button:
 
 {{< fig src="demo-ecg0606_01.png" w="800" alt="Rule density curve over the ECG series; the light region near position 480 marks the anomaly" >}}
 
