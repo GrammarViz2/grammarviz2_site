@@ -21,7 +21,7 @@ disableKinds = ["taxonomy", "term"]
   stack_java = "https://github.com/jMotif/SAX"
   stack_conformance = "https://github.com/jMotif/jmotif-conformance"
   stack_saxvsm = "https://jmotif.github.io/sax-vsm_site/"
-  ogimage = "screen-front.png"          # social-preview card image (static/images/)
+  ogimage = "og-card.png"               # social-preview card image (static/images/), 1200x630 crop of screen-front.png
   google_site_verification = "goOEDf6QeLUKZ8PbeAvNx1qvdzHrJfrnznozqJvqEOQ"
 
 [markup]

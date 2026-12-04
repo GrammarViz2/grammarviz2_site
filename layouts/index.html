@@ -27,7 +27,7 @@
       <a class="card" href="{{ (site.GetPage "/anomaly").RelPermalink }}">
         <span class="num">01 / discord</span>
         <h3>Anomaly discovery</h3>
-        <p>Rare Rule Anomaly (RRA) and the rule-density curve find surprising subsequences faster than brute-force or HOT-SAX — without fixing the anomaly length up front.</p>
+        <p>Rare Rule Anomaly (RRA) and the rule-density curve find surprising subsequences of variable length, without fixing the anomaly length up front. RRA computes far fewer distances than HOT-SAX.</p>
         <div class="tags"><span class="tag">GUI</span><span class="tag">CLI</span><span class="tag">RRA</span></div>
       </a>
       <a class="card" href="{{ (site.GetPage "/motif").RelPermalink }}">
@@ -43,6 +43,7 @@
         <div class="tags"><span class="tag">auto-sampling</span><span class="tag">MDL</span></div>
       </a>
     </div>
+    <div class="notice"><p>In wall-clock time HOT-SAX is faster than RRA on every series of the <a href="{{ (site.GetPage "/anomaly/experience-a2").RelPermalink }}#24-wall-clock-scaling-rra-vs-hot-sax">current RRA vs HOT-SAX benchmark</a>, from 2,299 to 100,000 points.</p></div>
   </div>
 </section>
 
@@ -51,12 +52,23 @@
     <div>
       <span class="eyebrow eyebrow-mono">Built for people and pipelines</span>
       <h2 class="tight">Run it as a desktop app, a CLI, or a library</h2>
-      <p>GrammarViz 3.0 is pure Java and runs anywhere a JVM does. Drive the interactive Swing GUI for exploration, script the command line for batch jobs, or link the core as a dependency. The GUI follows an MVC split so the discovery engine is reusable on its own.</p>
+      <p>GrammarViz 3.0 is pure Java and needs Java 21 or newer. Drive the interactive Swing GUI for exploration, script the command line for batch jobs, or link the core as a dependency. The GUI follows an MVC split so the discovery engine is reusable on its own.</p>
       <p>You can watch grammar rules form <a href="https://www.youtube.com/watch?v=9lH-RG5OtkY" target="_blank" rel="noopener">in real time</a> as a signal is acquired.</p>
+      {{ $ver := index (split site.Params.maven ":") 2 }}{{ $jar := printf "grammarviz2-%s-jar-with-dependencies.jar" $ver }}
+      <h3 id="getting-started">Getting started</h3>
+      <ol>
+        <li>Install Java 21 or newer; <code>java -version</code> prints the version you have. Older Java versions refuse to run the jar.</li>
+        <li>Download <a href="{{ site.Params.github }}/releases/download/v{{ $ver }}/{{ $jar }}"><code>{{ $jar }}</code></a> from the <a href="{{ site.Params.github }}/releases/tag/v{{ $ver }}" target="_blank" rel="noopener">{{ $ver }} release</a>.</li>
+        <li>Start the GUI, with up to 4 GB of memory:
+<pre><code>java -Xmx4g -jar {{ $jar }}</code></pre></li>
+        <li>Or run the anomaly CLI on the ECG 0606 series (<a href="{{ site.Params.github }}/raw/v{{ $ver }}/data/ecg0606_1.csv"><code>ecg0606_1.csv</code></a>); run it without arguments to print its options:
+<pre><code>java -cp {{ $jar }} net.seninp.grammarviz.GrammarVizAnomaly \
+    -alg RRA -i ecg0606_1.csv -w 100 -p 5 -a 5 --strategy NONE</code></pre></li>
+      </ol>
       <div class="btnrow"><a class="btn" href="{{ site.Params.github }}" target="_blank" rel="noopener">Build from source ↗</a></div>
     </div>
     <div class="split-media">
-      <img src="{{ "images/screen-front.png" | relURL }}" alt="GrammarViz 3.0 graphical interface showing a time series and inferred grammar rules">
+      <img src="{{ "images/screen-front.png" | relURL }}" width="1020" height="840" alt="GrammarViz 3.0.7 main window: the ECG 0606 series with the top RRA anomaly (position 417, length 109) highlighted and the GrammarViz anomalies table">
     </div>
   </div>
 </section>
