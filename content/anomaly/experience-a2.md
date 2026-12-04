@@ -247,7 +247,7 @@ As shown above, at this coarse discretization the rule density curve does *not* 
 
 {{< fig src="ecg0606_areas.png" w="800" alt="Parameter-space comparison: the region of successful discovery is about twice as large for RRA as for the density curve" >}}
 
-If we increase the PAA and alphabet sizes from 3 to 5 and set the numerosity reduction strategy to NONE, the situation improves: most RRA discords now coincide with those reported by brute force and HOT SAX, and the rule density curve has its lowest point inside the true anomaly:
+If we increase the PAA and alphabet sizes from 3 to 5 and set the numerosity reduction strategy to NONE, the situation improves: most RRA discords now coincide with those reported by brute force and HOT SAX, and, away from the series ends, the rule density curve has its lowest point inside the true anomaly:
 
 ```text
 $ java -cp "target/grammarviz2-3.0.7-jar-with-dependencies.jar" \

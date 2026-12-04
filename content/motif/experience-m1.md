@@ -60,7 +60,7 @@ The subsequences corresponding to this rule range in length from 102 to 121 poin
 
 *Note that these variable-length subsequences correspond to a single rule of the same grammar inferred by Sequitur from the discretized time series.*
 
-Similarly, if we load the `qtdb0606` ECG dataset with the discretization parameters set to sliding window 100, PAA 8, and alphabet 4, the algorithm finds that the most frequently occurring rules are the normal heartbeats. Sorted by "Frequency in R0", the top rule, R7, occurs 14 times, each occurrence 105 to 107 points long and covering one heartbeat. None falls between positions 316 and 506, where the anomalous third heartbeat lies:
+Similarly, if we load the `qtdb0606` ECG dataset with the discretization parameters set to sliding window 100, PAA 8, and alphabet 4, the algorithm finds that the most frequently occurring rules are the normal heartbeats. Sorted by "Frequency in R0", the top rule, R7 (tied with R24), occurs 14 times, each occurrence 105 to 107 points long and covering one heartbeat. None falls between positions 316 and 506, around the anomalous third heartbeat:
 
 {{< fig src="demo-ecg0606_motif.png" w="800" alt="GrammarViz GUI on the ECG dataset at window 100, PAA 8, alphabet 4: the most frequent rule, R7, highlights 14 normal heartbeats and skips the anomalous third one" >}}
 
