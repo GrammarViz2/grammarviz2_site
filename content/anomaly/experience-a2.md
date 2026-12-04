@@ -201,6 +201,8 @@ $ head -3 ecg0606_distances.txt
 Using this file we can visually inspect how the RRA discord ranks among all rule-covered subsequences. Here is the [R](https://cran.r-project.org/) code we use (you will need the [ggplot2](https://ggplot2.tidyverse.org/) and Cairo packages):
 
 ```r
+library(ggplot2)
+library(Cairo)
 data = read.csv(file = "data/ecg0606_1.csv", header = F, sep = ",")
 distances = read.csv(file = "ecg0606_distances.txt", header = F, sep = ",")
 df = data.frame(time = c(1:length(data$V1)), value = distances$V2, width = distances$V3)
@@ -245,11 +247,11 @@ As shown above, at this coarse discretization the rule density curve does *not* 
 
 {{< fig src="ecg0606_areas.png" w="800" alt="Parameter-space comparison: the region of successful discovery is about twice as large for RRA as for the density curve" >}}
 
-If we increase the PAA and alphabet sizes from 3 to 5 and set the numerosity reduction strategy to NONE, the situation improves significantly: not only does the true anomaly become clearly articulated by the drop in the rule density curve, but most RRA discords now coincide with those reported by brute force and HOT SAX:
+If we increase the PAA and alphabet sizes from 3 to 5 and set the numerosity reduction strategy to NONE, the situation improves: most RRA discords now coincide with those reported by brute force and HOT SAX, and, away from the series ends, the rule density curve has its lowest point inside the true anomaly:
 
 ```text
 $ java -cp "target/grammarviz2-3.0.7-jar-with-dependencies.jar" \
-    net.seninp.grammarviz.GrammarVizAnomaly -alg RRA -i data/ecg0606_1.csv -w 100 -p 5 -a 5 --strategy NONE
+    net.seninp.grammarviz.GrammarVizAnomaly -alg RRA -i data/ecg0606_1.csv -w 100 -p 5 -a 5 --strategy NONE -o ecg0606_p5a5
 
 ...
 ... INFO net.seninp.grammarviz.GrammarVizAnomaly -- 257 Sequitur rules inferred in 0d0h0m0s54ms
@@ -263,7 +265,28 @@ discord #4 "pos,calls,len,rule 1498 25981 101 184", at 1498 distance to closest 
 5 discords found in 0d0h0m0s351ms
 ```
 
-{{< fig src="ecg0606_density2.png" w="800" alt="Rule density curve for w=100, PAA 5, alphabet 5 — a clear drop marks the anomaly" >}}
+The `-o ecg0606_p5a5` prefix keeps this run's files apart from the first run's: it writes `ecg0606_p5a5_distances.txt` and `ecg0606_p5a5_coverage.txt`. The same R code as in §3.2, pointed at the new coverage file, draws its rule density curve:
+
+```r
+density = read.csv(file = "ecg0606_p5a5_coverage.txt", header = F, sep = ",")
+density_df = data.frame(time = c(1:length(density$V1)), value = density$V1)
+shade <- rbind(c(0,0), density_df, c(2299,0))
+names(shade) <- c("x","y")
+(pc <- ggplot(density_df, aes(x = time, y = value)) +
+  geom_line(col = "cyan2") + theme_bw() +
+  geom_polygon(data = shade, aes(x, y), fill = "cyan", alpha = 0.5) +
+  ggtitle("Sequitur rules density for (w=100,p=5,a=5)") +
+  theme(plot.title = element_text(size = rel(1.5)), axis.title.x = element_blank(),
+        axis.title.y = element_blank(), axis.ticks.y = element_blank(), axis.text.y = element_blank()))
+CairoPNG(file = "ecg0606_density2.png",
+         width = 800, height = 200, pointsize = 12, bg = "white")
+print(pc)
+dev.off()
+```
+
+{{< fig src="ecg0606_density2.png" w="800" alt="Rule density curve for w=100, PAA 5, alphabet 5 — its lowest point away from the series ends falls inside the anomaly" >}}
+
+The dip is shallow. Between positions 100 and 2,199 (away from the ends, where fewer windows overlap) the curve falls below 43 rules only at positions 474 to 498, with a low of 40, inside the best RRA discord (position 430, length 101); elsewhere it stays at 43 or above, with a mean of 59. The density curve marks this anomaly, but by a small margin.
 
 ## 4. Discussion
 
@@ -272,6 +295,8 @@ We discussed two grammar-based ways to discover time series anomalies (discords)
 We have also shown that the degree of approximation is crucial for both RRA and the rule density curve: a discretization that is too coarse blurs the anomaly, and a modest increase in PAA and alphabet sizes brings the grammar-based results in line with the exact algorithms.
 
 ## 5. Combining all three plots into one figure
+
+The figure below stacks three views of the `-w 100 -p 5 -a 5 --strategy NONE -o ecg0606_p5a5` run from §3.2: the series with its best RRA discord (position 430, length 101) in red, the nearest-neighbor distances from `ecg0606_p5a5_distances.txt`, and the rule density from `ecg0606_p5a5_coverage.txt`. The R code follows the figure.
 
 {{< fig src="ecg0606_three_plots.png" w="800" alt="Three stacked panels: the ECG series with the RRA discord, the nearest-neighbor distance curve, and the rule density curve" >}}
 
@@ -288,17 +313,18 @@ df = data.frame(time = c(1:length(data$V1)), value = data$V1)
   theme(plot.title = element_text(size = rel(1.5)), axis.title.x = element_blank(), axis.title.y = element_blank(),
         axis.ticks.y = element_blank(), axis.text.y = element_blank())
 )
-red_line = df[418:(418+108),]
+# discord #0 of the p=5, a=5 run: position 430 (0-based), length 101 -> rows 431..531
+red_line = df[431:(431+100),]
 p = p + geom_line(data = red_line, col = "red", lwd = 1.6)
 
-distances = read.csv(file = "ecg0606_distances.txt", header = F, sep = ",")
+distances = read.csv(file = "ecg0606_p5a5_distances.txt", header = F, sep = ",")
 df = data.frame(time = c(1:length(data$V1)), value = distances$V2, width = distances$V3)
 pd <- ggplot(df, aes(time, value)) + geom_line(color = "red") + theme_bw() +
   ggtitle("Non-self distance to the nearest neighbor among subsequences corresponding to Sequitur rules") +
   theme(plot.title = element_text(size = rel(1.5)), axis.title.x = element_blank(), axis.title.y = element_blank(),
         axis.ticks.y = element_blank(), axis.text.y = element_blank())
 
-density = read.csv(file = "ecg0606_coverage.txt", header = F, sep = ",")
+density = read.csv(file = "ecg0606_p5a5_coverage.txt", header = F, sep = ",")
 density_df = data.frame(time = c(1:length(density$V1)), value = density$V1)
 shade <- rbind(c(0,0), density_df, c(2299,0))
 names(shade) <- c("x","y")
@@ -310,6 +336,6 @@ pc <- ggplot(density_df, aes(x = time, y = value)) +
         axis.title.y = element_blank(), axis.ticks.y = element_blank(), axis.text.y = element_blank())
 
 CairoPNG(file = "ecg0606_three_plots.png", width = 800, height = 600, pointsize = 12, bg = "white")
-print(arrangeGrob(p, pd, pc, ncol = 1))
+grid.arrange(p, pd, pc, ncol = 1)
 dev.off()
 ```
