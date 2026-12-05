@@ -8,7 +8,7 @@ labels:
 ---
 ## 1. Introduction
 
-> All transcripts below were captured with GrammarViz 3.0.7. As in the [getting-started steps]({{< ref "/" >}}#getting-started) on the front page, the commands run in a directory that holds `grammarviz2-3.0.7-jar-with-dependencies.jar` from the [3.0.7 release](https://github.com/GrammarViz2/grammarviz2_src/releases/tag/v3.0.7) and the data file [`ecg0606_1.csv`](https://github.com/GrammarViz2/grammarviz2_src/raw/v3.0.7/data/ecg0606_1.csv). `mvn -Psingle package` in [the source]({{< param github >}}) builds the same jar under `target/`. Timings and RRA distance-call counts vary from run to run.
+> All transcripts below were captured with GrammarViz 3.0.7. As in the [getting-started steps]({{< ref "/" >}}#getting-started) on the front page, the commands run in a directory that holds `grammarviz2-3.0.7-jar-with-dependencies.jar` from the [3.0.7 release](https://github.com/GrammarViz2/grammarviz2_src/releases/tag/v3.0.7) and the data file [`ecg0606_1.csv`](https://github.com/GrammarViz2/grammarviz2_src/raw/v3.0.7/data/ecg0606_1.csv). `mvn -Psingle package` in [the source]({{< param github >}}) builds the same jar under `target/`. Timings and the HOT SAX and RRA distance-call counts vary from run to run.
 
 In this module we discuss anomaly detection in the QTDB 0606 ECG dataset. The database record can be downloaded from the [PhysioNet QT Database](https://physionet.org/content/qtdb/1.0.0/) and converted into text format with
 
@@ -132,7 +132,7 @@ discord #4 "cab", at 1198 distance to closest neighbor: 2.064930309436058, ... d
 5 discords found in 0d0h0m0s96ms
 ```
 
-Since HOT SAX is an exact algorithm, it finds precisely the same discords as brute force, here about 45× faster and with roughly 30× fewer distance calls.
+Since HOT SAX is an exact algorithm, it finds precisely the same discords as brute force, with about 31× fewer distance calls (607,946 against 18,737,575 in this run; the ratio stays near 31× from run to run). In this run it was also about 45× faster; the speed-up varies more between runs.
 
 ### 2.3. Rare Rule Anomaly (RRA) discord discovery
 
@@ -154,7 +154,7 @@ discord #4 "pos,calls,len,rule 1202 808 120 29", at 1202 distance to closest nei
 5 discords found in 0d0h0m0s79ms
 ```
 
-RRA needs far fewer distance calls still (643 to 1,169 per discord), and its best discord (position 417, length 109) approximately coincides with the true anomaly. Note also the *variable lengths* of the reported discords, from 109 to 231 points; neither brute force nor HOT SAX can do that. (The NN distances are not comparable to §2.1/§2.2: RRA normalizes distances by the subsequence length.)
+RRA needs far fewer distance calls still (about 600 to 1,200 per discord; 643 to 1,169 in this run), and its best discord (position 417, length 109) approximately coincides with the true anomaly. Note also the *variable lengths* of the reported discords, from 109 to 231 points; neither brute force nor HOT SAX can do that. (The NN distances are not comparable to §2.1/§2.2: RRA normalizes distances by the subsequence length.)
 
 {{< fig src="ecg0606_RRA.png" w="800" alt="ECG series with the best RRA discord highlighted; it overlaps the true anomaly" >}}
 

@@ -16,7 +16,7 @@ In this module we discuss anomaly detection in the QTDB 0606 ECG dataset. The da
 rdsamp -r sele0606 -f 120.000 -l 60.000 -p -c | sed -n '701,3000p' >0606.csv
 ```
 
-(assuming `rdsamp` from the [WFDB toolkit](https://physionet.org/content/wfdb/) is installed on your system). We use the second column of this file; a ready-made copy ships with GrammarViz as [`data/ecg0606_1.csv`](https://github.com/GrammarViz2/grammarviz2_src/blob/master/data/ecg0606_1.csv). This is our dataset overview:
+(assuming `rdsamp` from the [WFDB toolkit](https://physionet.org/content/wfdb/) is installed on your system). We use the second column of this file; a ready-made copy ships with GrammarViz as [`data/ecg0606_1.csv`](https://github.com/GrammarViz2/grammarviz2_src/raw/v3.0.7/data/ecg0606_1.csv). This is our dataset overview:
 
 {{< fig src="qtdb0606.png" w="800" alt="Overview plot of the 2,299-point QTDB 0606 ECG excerpt" >}}
 
