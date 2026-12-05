@@ -30,7 +30,7 @@ Load the dataset with the "Load data" button and set the SAX discretization para
 
 {{< fig src="demo-ecg0606_03.png" w="800" alt="GrammarViz GUI with the top-ranked RRA anomaly highlighted on the ECG plot" >}}
 
-This highlights the grammar rule that coincides with the true anomaly. Note the *variable lengths*: the top anomaly is 110 points long, while the next one spans 208 points.
+This highlights the grammar rule that coincides with the true anomaly. Note the *variable lengths*: the top anomaly is 109 points long, while the next one spans 208 points.
 
 ## 3. Variable-length approximate anomaly discovery with the rule density curve
 
