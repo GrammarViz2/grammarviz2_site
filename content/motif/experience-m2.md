@@ -10,7 +10,7 @@ labels:
 
 We work through the same use cases as in the [GUI tutorial]({{< ref "/motif/experience-m1" >}}), this time from the command line.
 
-> All transcripts below were captured with GrammarViz 3.0.7, using `grammarviz2-3.0.7-jar-with-dependencies.jar` from the [3.0.7 release](https://github.com/GrammarViz2/grammarviz2_src/releases/tag/v3.0.7); `mvn -Psingle package` in [the source]({{< param github >}}) builds the same jar under `target/`. Timings will vary with your hardware.
+> All transcripts below were captured with GrammarViz 3.0.7. As in the [getting-started steps]({{< ref "/" >}}#getting-started) on the front page, the commands run in a directory that holds `grammarviz2-3.0.7-jar-with-dependencies.jar` from the [3.0.7 release](https://github.com/GrammarViz2/grammarviz2_src/releases/tag/v3.0.7) and the data files [`winding_col.txt`](https://github.com/GrammarViz2/grammarviz2_src/raw/v3.0.7/data/winding_col.txt) and [`ecg0606_1.csv`](https://github.com/GrammarViz2/grammarviz2_src/raw/v3.0.7/data/ecg0606_1.csv). `mvn -Psingle package` in [the source]({{< param github >}}) builds the same jar under `target/`. Timings will vary with your hardware.
 
 ## 2. Datasets used
 
@@ -18,7 +18,7 @@ Two datasets are used in this demo:
 
 ### 2.1. Winding dataset
 
-This [dataset](https://github.com/GrammarViz2/grammarviz2_src/blob/master/data/winding.dat.gz?raw=true) is a snapshot of data collected from an industrial [winding process](https://homes.esat.kuleuven.be/~smc/daisy/) (the DaISy collection's test setup of an industrial winding process); its column #2 corresponds to the traction reel angular speed. A single-column extract ships with GrammarViz as `data/winding_col.txt`:
+This [dataset](https://github.com/GrammarViz2/grammarviz2_src/blob/master/data/winding.dat.gz?raw=true) is a snapshot of data collected from an industrial [winding process](https://homes.esat.kuleuven.be/~smc/daisy/) (the DaISy collection's test setup of an industrial winding process); its column #2 corresponds to the traction reel angular speed. A single-column extract ships with GrammarViz as `data/winding_col.txt` ([download](https://github.com/GrammarViz2/grammarviz2_src/raw/v3.0.7/data/winding_col.txt)):
 
 {{< fig src="winding_col2.png" w="800" alt="The winding dataset: traction reel angular speed over 2,500 samples" >}}
 
@@ -30,18 +30,18 @@ The database record can be downloaded from the [PhysioNet QT Database](https://p
 rdsamp -r sele0606 -f 120.000 -l 60.000 -p -c | sed -n '701,3000p' >0606.csv
 ```
 
-(assuming `rdsamp` from the [WFDB toolkit](https://physionet.org/content/wfdb/) is installed on your system). We use the second column of this file; a ready-made copy ships with GrammarViz as `data/ecg0606_1.csv`:
+(assuming `rdsamp` from the [WFDB toolkit](https://physionet.org/content/wfdb/) is installed on your system). We use the second column of this file; a ready-made copy ships with GrammarViz as `data/ecg0606_1.csv` ([download](https://github.com/GrammarViz2/grammarviz2_src/raw/v3.0.7/data/ecg0606_1.csv)):
 
 {{< fig src="qtdb0606.png" w="800" alt="Overview plot of the 2,299-point QTDB 0606 ECG excerpt" >}}
 
 ## 3. Using the CLI
 
-Following the build instructions in the [source repository]({{< param github >}}) produces the stand-alone jar `grammarviz2-3.0.7-jar-with-dependencies.jar`, which we use below.
+We use the stand-alone jar `grammarviz2-3.0.7-jar-with-dependencies.jar` from the 3.0.7 release, in the working directory (see the note in section 1).
 
 Running the jar as usual (`java -jar ...`) starts the GUI, so for CLI work we specify the class implementing the command-line interface. Run without parameters, it prints a help message:
 
 ```text
-$ java -cp "target/grammarviz2-3.0.7-jar-with-dependencies.jar" net.seninp.grammarviz.cli.TS2SequiturGrammar
+$ java -cp grammarviz2-3.0.7-jar-with-dependencies.jar net.seninp.grammarviz.cli.TS2SequiturGrammar
 Usage: <main class> [options]
   Options:
     --alphabet_size, -a
@@ -81,11 +81,11 @@ Usage: <main class> [options]
 We use the winding dataset with a sliding window of 100, PAA size 4, alphabet size 3, and the EXACT numerosity reduction strategy:
 
 ```text
-$ java -cp "target/grammarviz2-3.0.7-jar-with-dependencies.jar" net.seninp.grammarviz.cli.TS2SequiturGrammar \
-    -d data/winding_col.txt -o winding_grammar.txt -w 100 -p 4 -a 3 --strategy EXACT
+$ java -cp grammarviz2-3.0.7-jar-with-dependencies.jar net.seninp.grammarviz.cli.TS2SequiturGrammar \
+    -d winding_col.txt -o winding_grammar.txt -w 100 -p 4 -a 3 --strategy EXACT
 ... INFO net.seninp.grammarviz.cli.TS2SequiturGrammar -- GrammarViz2 CLI converter v.1
 parameters:
-  input file:                  data/winding_col.txt
+  input file:                  winding_col.txt
   output file:                 winding_grammar.txt
   SAX sliding window size:     100
   SAX PAA size:                4
@@ -96,7 +96,7 @@ parameters:
 
 
 ... INFO net.seninp.grammarviz.cli.TS2SequiturGrammar -- Reading data ...
-... INFO net.seninp.grammarviz.cli.TS2SequiturGrammar -- read 2500 points from data/winding_col.txt
+... INFO net.seninp.grammarviz.cli.TS2SequiturGrammar -- read 2500 points from winding_col.txt
 ... INFO net.seninp.grammarviz.cli.TS2SequiturGrammar -- Performing SAX conversion ...
 ... INFO net.seninp.grammarviz.cli.TS2SequiturGrammar -- Inferring Sequitur grammar ...
 ... INFO net.seninp.grammarviz.cli.TS2SequiturGrammar -- Collecting stats ...
@@ -134,7 +134,7 @@ max length 121
 mean length 109
 ```
 
-Similarly, if we process the ECG dataset with sliding window 100, PAA 8, and alphabet 4 (`java -cp "target/grammarviz2-3.0.7-jar-with-dependencies.jar" net.seninp.grammarviz.cli.TS2SequiturGrammar -d data/ecg0606_1.csv -o ecg_grammar.txt -w 100 -p 8 -a 4 --strategy EXACT`), the algorithm finds that the most frequently occurring rule captures the normal heartbeats, 105 to 107 points long:
+Similarly, if we process the ECG dataset with sliding window 100, PAA 8, and alphabet 4 (`java -cp grammarviz2-3.0.7-jar-with-dependencies.jar net.seninp.grammarviz.cli.TS2SequiturGrammar -d ecg0606_1.csv -o ecg_grammar.txt -w 100 -p 8 -a 4 --strategy EXACT`), the algorithm finds that the most frequently occurring rule captures the normal heartbeats, 105 to 107 points long:
 
 ```text
 /// R7
