@@ -20,7 +20,7 @@ We use the `ann_gun_CentroidA` dataset that ships with GrammarViz (`data/ann_gun
 
 ## 3. Selecting the sampling interval and parameter ranges
 
-Load the dataset and click "Guess". GrammarViz first shows a short note on how the guesser picks parameters; close it, then select a *training interval* for the sampler by dragging over the plot from left to right. Two rules of thumb: prefer an interval that reflects the signal's normal, repetitive behavior (avoid anomalous episodes — they bias the grammar toward one-off rules), and keep it short for a long series, since the sampler infers a grammar for every grid point. Here we drag over the regular stretch from about 3,000 to 6,000:
+Load the dataset and click "Guess". GrammarViz first shows a short note on how the guesser picks parameters; close it, then select a *training interval* for the sampler by dragging over the plot from left to right. Two rules of thumb: prefer an interval that reflects the signal's normal, repetitive behavior (avoid anomalous episodes — they bias the grammar toward one-off rules), and keep it short for a long series, since the sampler infers a grammar for every grid point. Here we drag over the regular stretch from about 3,000 to 6,000; the screenshot catches the drag three quarters of the way, at about 5,250:
 
 {{< fig src="ann-sampling0.png" w="800" alt="Selecting the sampling interval over a regular stretch of the signal" >}}
 
