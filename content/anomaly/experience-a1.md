@@ -16,7 +16,7 @@ In this module we discuss anomaly detection in the QTDB 0606 ECG dataset. The da
 rdsamp -r sele0606 -f 120.000 -l 60.000 -p -c | sed -n '701,3000p' >0606.csv
 ```
 
-(assuming `rdsamp` from the [WFDB toolkit](https://physionet.org/content/wfdb/) is installed on your system). We use the second column of this file; a ready-made copy ships with GrammarViz as [`data/ecg0606_1.csv`](https://github.com/GrammarViz2/grammarviz2_src/blob/master/data/ecg0606_1.csv). This is our dataset overview:
+(assuming `rdsamp` from the [WFDB toolkit](https://physionet.org/content/wfdb/) is installed on your system). We use the second column of this file; a ready-made copy ships with GrammarViz as [`data/ecg0606_1.csv`](https://github.com/GrammarViz2/grammarviz2_src/raw/v3.0.7/data/ecg0606_1.csv). This is our dataset overview:
 
 {{< fig src="qtdb0606.png" w="800" alt="Overview plot of the 2,299-point QTDB 0606 ECG excerpt" >}}
 
@@ -30,7 +30,7 @@ Load the dataset with the "Load data" button and set the SAX discretization para
 
 {{< fig src="demo-ecg0606_03.png" w="800" alt="GrammarViz GUI with the top-ranked RRA anomaly highlighted on the ECG plot" >}}
 
-This highlights the grammar rule that coincides with the true anomaly. Note the *variable lengths*: the top anomaly is 110 points long, while the next one spans 208 points.
+This highlights the grammar rule that coincides with the true anomaly. Note the *variable lengths*: the top anomaly is 109 points long, while the next one spans 208 points.
 
 ## 3. Variable-length approximate anomaly discovery with the rule density curve
 

@@ -8,7 +8,7 @@ labels:
 ---
 ## 1. Introduction
 
-> All transcripts below were captured with GrammarViz 3.0.7, using `grammarviz2-3.0.7-jar-with-dependencies.jar` from the [3.0.7 release](https://github.com/GrammarViz2/grammarviz2_src/releases/tag/v3.0.7); `mvn -Psingle package` in [the source]({{< param github >}}) builds the same jar under `target/`. Timings and RRA distance-call counts vary from run to run.
+> All transcripts below were captured with GrammarViz 3.0.7. As in the [getting-started steps]({{< ref "/" >}}#getting-started) on the front page, the commands run in a directory that holds `grammarviz2-3.0.7-jar-with-dependencies.jar` from the [3.0.7 release](https://github.com/GrammarViz2/grammarviz2_src/releases/tag/v3.0.7) and the data file [`ecg0606_1.csv`](https://github.com/GrammarViz2/grammarviz2_src/raw/v3.0.7/data/ecg0606_1.csv). `mvn -Psingle package` in [the source]({{< param github >}}) builds the same jar under `target/`. Timings and the HOT SAX and RRA distance-call counts vary from run to run.
 
 In this module we discuss anomaly detection in the QTDB 0606 ECG dataset. The database record can be downloaded from the [PhysioNet QT Database](https://physionet.org/content/qtdb/1.0.0/) and converted into text format with
 
@@ -16,7 +16,7 @@ In this module we discuss anomaly detection in the QTDB 0606 ECG dataset. The da
 rdsamp -r sele0606 -f 120.000 -l 60.000 -p -c | sed -n '701,3000p' >0606.csv
 ```
 
-(assuming `rdsamp` from the [WFDB toolkit](https://physionet.org/content/wfdb/) is installed on your system). We use the second column of this file; a ready-made copy ships with GrammarViz as `data/ecg0606_1.csv`. This is our dataset overview:
+(assuming `rdsamp` from the [WFDB toolkit](https://physionet.org/content/wfdb/) is installed on your system). We use the second column of this file; a ready-made copy ships with GrammarViz as `data/ecg0606_1.csv` ([download](https://github.com/GrammarViz2/grammarviz2_src/raw/v3.0.7/data/ecg0606_1.csv)). This is our dataset overview:
 
 {{< fig src="qtdb0606.png" w="800" alt="Overview plot of the 2,299-point QTDB 0606 ECG excerpt" >}}
 
@@ -29,7 +29,7 @@ We know that the third heartbeat of this dataset contains the true anomaly, as d
 By default, the GrammarViz jar launches the GUI; the CLI lives in a separate class. Running it without parameters prints the usage help:
 
 ```text
-$ java -cp "target/grammarviz2-3.0.7-jar-with-dependencies.jar" net.seninp.grammarviz.GrammarVizAnomaly
+$ java -cp grammarviz2-3.0.7-jar-with-dependencies.jar net.seninp.grammarviz.GrammarVizAnomaly
 Usage: <main class> [options]
   Options:
     --algorithm, -alg
@@ -86,18 +86,19 @@ The essential parameters are the input file (`-i`), the discord discovery algori
 Let's find discords in our dataset using the brute-force search — every subsequence compared against every other:
 
 ```text
-$ java -cp "target/grammarviz2-3.0.7-jar-with-dependencies.jar" \
-    net.seninp.grammarviz.GrammarVizAnomaly -alg BRUTEFORCE -i data/ecg0606_1.csv -w 100
+$ java -cp grammarviz2-3.0.7-jar-with-dependencies.jar \
+    net.seninp.grammarviz.GrammarVizAnomaly -alg BRUTEFORCE -i ecg0606_1.csv -w 100
 
 GrammarViz2 CLI anomaly discovery
 parameters:
- input file:                  data/ecg0606_1.csv
+ input file:                  ecg0606_1.csv
  output files prefix:
  Algorithm implementation:    BRUTEFORCE
  Num. of discords to report:  5
  SAX sliding window size:     100
 
-... INFO net.seninp.grammarviz.GrammarVizAnomaly -- read 2299 points from data/ecg0606_1.csv
+... INFO net.seninp.grammarviz.GrammarVizAnomaly -- Reading data ...
+... INFO net.seninp.grammarviz.GrammarVizAnomaly -- read 2299 points from ecg0606_1.csv
 ... INFO net.seninp.grammarviz.GrammarVizAnomaly -- running brute force algorithm...
 ...
 discord #0 "#0", at 430 distance to closest neighbor: 5.279080006170648, ... distance calls: 4412100
@@ -106,10 +107,10 @@ discord #2 "#2", at 2080 distance to closest neighbor: 2.3929983241637354, ... d
 discord #3 "#3", at 25 distance to closest neighbor: 2.3755413245159973, ... distance calls: 3388430
 discord #4 "#4", at 1198 distance to closest neighbor: 2.064930309436058, ... distance calls: 3133355
 
-5 discords found in 0d0h0m9s466ms
+5 discords found in 0d0h0m4s313ms
 ```
 
-As shown, the best discord is found at position 430 — at the cost of nearly 20 million distance computations:
+As shown, the best discord is found at position 430 — at the cost of about 18.7 million distance computations:
 
 {{< fig src="ecg0606_brute_force100.png" w="800" alt="ECG series with the best brute-force discord at position 430 highlighted in red" >}}
 
@@ -118,42 +119,42 @@ As shown, the best discord is found at position 430 — at the cost of nearly 20
 Now let's use the [HOT SAX](https://www.cs.ucr.edu/~eamonn/discords/) algorithm, which prunes the search using SAX-word frequencies:
 
 ```text
-$ java -cp "target/grammarviz2-3.0.7-jar-with-dependencies.jar" \
-    net.seninp.grammarviz.GrammarVizAnomaly -alg HOTSAX -i data/ecg0606_1.csv -w 100 -p 3 -a 3 --strategy NONE
+$ java -cp grammarviz2-3.0.7-jar-with-dependencies.jar \
+    net.seninp.grammarviz.GrammarVizAnomaly -alg HOTSAX -i ecg0606_1.csv -w 100 -p 3 -a 3 --strategy NONE
 
 ...
-discord #0 "acc", at 430 distance to closest neighbor: 5.279080006170648, ... distance calls: 104933
-discord #1 "cab", at 318 distance to closest neighbor: 4.175756357304875, ... distance calls: 119470
-discord #2 "caa", at 2080 distance to closest neighbor: 2.3929983241637354, ... distance calls: 126097
-discord #3 "cab", at 25 distance to closest neighbor: 2.3755413245159973, ... distance calls: 121468
-discord #4 "cab", at 1198 distance to closest neighbor: 2.064930309436058, ... distance calls: 138047
+discord #0 "acc", at 430 distance to closest neighbor: 5.279080006170648, ... distance calls: 104629
+discord #1 "cab", at 318 distance to closest neighbor: 4.175756357304875, ... distance calls: 119686
+discord #2 "caa", at 2080 distance to closest neighbor: 2.3929983241637354, ... distance calls: 127036
+discord #3 "cab", at 25 distance to closest neighbor: 2.3755413245159973, ... distance calls: 119378
+discord #4 "cab", at 1198 distance to closest neighbor: 2.064930309436058, ... distance calls: 137217
 
-5 discords found in 0d0h0m0s163ms
+5 discords found in 0d0h0m0s96ms
 ```
 
-Since HOT SAX is an exact algorithm, it finds precisely the same discords as brute force, here about 60× faster and with roughly 30× fewer distance calls.
+Since HOT SAX is an exact algorithm, it finds precisely the same discords as brute force, with about 31× fewer distance calls (607,946 against 18,737,575 in this run; the ratio stays near 31× from run to run). In this run it was also about 45× faster; the speed-up varies more between runs.
 
 ### 2.3. Rare Rule Anomaly (RRA) discord discovery
 
 Now let's use our proposed algorithm, which ranks the subsequences that correspond to *rarely used grammar rules*:
 
 ```text
-$ java -cp "target/grammarviz2-3.0.7-jar-with-dependencies.jar" \
-    net.seninp.grammarviz.GrammarVizAnomaly -alg RRA -i data/ecg0606_1.csv -w 100 -p 3 -a 3
+$ java -cp grammarviz2-3.0.7-jar-with-dependencies.jar \
+    net.seninp.grammarviz.GrammarVizAnomaly -alg RRA -i ecg0606_1.csv -w 100 -p 3 -a 3
 
 ...
-... INFO net.seninp.grammarviz.GrammarVizAnomaly -- 33 Sequitur rules inferred in 0d0h0m0s28ms
+... INFO net.seninp.grammarviz.GrammarVizAnomaly -- 33 Sequitur rules inferred in 0d0h0m0s16ms
 ...
-discord #0 "pos,calls,len,rule 417 1018 109 8", at 417 distance to closest neighbor: 0.12040929130766632, ... distance calls: 1018
-discord #1 "pos,calls,len,rule 1809 871 208 25", at 1809 distance to closest neighbor: 0.09274217265342169, ... distance calls: 871
-discord #2 "pos,calls,len,rule 27 582 222 2", at 27 distance to closest neighbor: 0.09187429531381004, ... distance calls: 582
-discord #3 "pos,calls,len,rule 526 659 231 11", at 526 distance to closest neighbor: 0.08975407632177715, ... distance calls: 659
-discord #4 "pos,calls,len,rule 1202 807 120 29", at 1202 distance to closest neighbor: 0.08975407632177715, ... distance calls: 807
+discord #0 "pos,calls,len,rule 417 1169 109 8", at 417 distance to closest neighbor: 0.12040929130766632, ... distance calls: 1169
+discord #1 "pos,calls,len,rule 1809 783 208 25", at 1809 distance to closest neighbor: 0.09274217265342169, ... distance calls: 783
+discord #2 "pos,calls,len,rule 27 651 222 2", at 27 distance to closest neighbor: 0.09187429531381004, ... distance calls: 651
+discord #3 "pos,calls,len,rule 526 643 231 11", at 526 distance to closest neighbor: 0.08975407632177715, ... distance calls: 643
+discord #4 "pos,calls,len,rule 1202 808 120 29", at 1202 distance to closest neighbor: 0.08975407632177715, ... distance calls: 808
 
-5 discords found in 0d0h0m0s156ms
+5 discords found in 0d0h0m0s79ms
 ```
 
-RRA needs far fewer distance calls still (582 to 1,018 per discord), and its best discord (position 417, length 109) approximately coincides with the true anomaly. Note also the *variable lengths* of the reported discords, from 109 to 231 points; neither brute force nor HOT SAX can do that. (The NN distances are not comparable to §2.1/§2.2: RRA normalizes distances by the subsequence length.)
+RRA needs far fewer distance calls still (about 600 to 1,200 per discord; 643 to 1,169 in this run), and its best discord (position 417, length 109) approximately coincides with the true anomaly. Note also the *variable lengths* of the reported discords, from 109 to 231 points; neither brute force nor HOT SAX can do that. (The NN distances are not comparable to §2.1/§2.2: RRA normalizes distances by the subsequence length.)
 
 {{< fig src="ecg0606_RRA.png" w="800" alt="ECG series with the best RRA discord highlighted; it overlaps the true anomaly" >}}
 
@@ -181,8 +182,8 @@ For reproducibility and the full benchmark tables, see the [conformance README](
 If we add an output prefix via `-o`, the CLI writes two files whose names start with the prefix:
 
 ```text
-$ java -cp "target/grammarviz2-3.0.7-jar-with-dependencies.jar" \
-    net.seninp.grammarviz.GrammarVizAnomaly -alg RRA -i data/ecg0606_1.csv -w 100 -p 3 -a 3 -o ecg0606
+$ java -cp grammarviz2-3.0.7-jar-with-dependencies.jar \
+    net.seninp.grammarviz.GrammarVizAnomaly -alg RRA -i ecg0606_1.csv -w 100 -p 3 -a 3 -o ecg0606
 ```
 
 This run produces `ecg0606_distances.txt` and `ecg0606_coverage.txt`.
@@ -203,7 +204,7 @@ Using this file we can visually inspect how the RRA discord ranks among all rule
 ```r
 library(ggplot2)
 library(Cairo)
-data = read.csv(file = "data/ecg0606_1.csv", header = F, sep = ",")
+data = read.csv(file = "ecg0606_1.csv", header = F, sep = ",")
 distances = read.csv(file = "ecg0606_distances.txt", header = F, sep = ",")
 df = data.frame(time = c(1:length(data$V1)), value = distances$V2, width = distances$V3)
 (pd <- ggplot(df, aes(time, value)) + geom_line(color = "red") + theme_bw() +
@@ -250,19 +251,19 @@ As shown above, at this coarse discretization the rule density curve does *not* 
 If we increase the PAA and alphabet sizes from 3 to 5 and set the numerosity reduction strategy to NONE, the situation improves: most RRA discords now coincide with those reported by brute force and HOT SAX, and, away from the series ends, the rule density curve has its lowest point inside the true anomaly:
 
 ```text
-$ java -cp "target/grammarviz2-3.0.7-jar-with-dependencies.jar" \
-    net.seninp.grammarviz.GrammarVizAnomaly -alg RRA -i data/ecg0606_1.csv -w 100 -p 5 -a 5 --strategy NONE -o ecg0606_p5a5
+$ java -cp grammarviz2-3.0.7-jar-with-dependencies.jar \
+    net.seninp.grammarviz.GrammarVizAnomaly -alg RRA -i ecg0606_1.csv -w 100 -p 5 -a 5 --strategy NONE -o ecg0606_p5a5
 
 ...
-... INFO net.seninp.grammarviz.GrammarVizAnomaly -- 257 Sequitur rules inferred in 0d0h0m0s54ms
+... INFO net.seninp.grammarviz.GrammarVizAnomaly -- 257 Sequitur rules inferred in 0d0h0m0s33ms
 ...
-discord #0 "pos,calls,len,rule 430 14689 101 68", at 430 distance to closest neighbor: 0.06262134977716174, ... distance calls: 14689
-discord #1 "pos,calls,len,rule 316 11878 101 54", at 316 distance to closest neighbor: 0.03448338808657879, ... distance calls: 11878
-discord #2 "pos,calls,len,rule 24 14762 101 5", at 24 distance to closest neighbor: 0.032198131031693035, ... distance calls: 14762
-discord #3 "pos,calls,len,rule 2082 17887 101 144", at 2082 distance to closest neighbor: 0.030021038948161417, ... distance calls: 17887
-discord #4 "pos,calls,len,rule 1498 25981 101 184", at 1498 distance to closest neighbor: 0.021162714061307847, ... distance calls: 25981
+discord #0 "pos,calls,len,rule 430 15176 101 68", at 430 distance to closest neighbor: 0.06262134977716174, ... distance calls: 15176
+discord #1 "pos,calls,len,rule 316 12803 101 54", at 316 distance to closest neighbor: 0.03448338808657879, ... distance calls: 12803
+discord #2 "pos,calls,len,rule 24 14169 101 5", at 24 distance to closest neighbor: 0.032198131031693035, ... distance calls: 14169
+discord #3 "pos,calls,len,rule 2082 16769 101 144", at 2082 distance to closest neighbor: 0.030021038948161417, ... distance calls: 16769
+discord #4 "pos,calls,len,rule 1498 22564 101 184", at 1498 distance to closest neighbor: 0.021162714061307847, ... distance calls: 22564
 
-5 discords found in 0d0h0m0s351ms
+5 discords found in 0d0h0m0s175ms
 ```
 
 The `-o ecg0606_p5a5` prefix keeps this run's files apart from the first run's: it writes `ecg0606_p5a5_distances.txt` and `ecg0606_p5a5_coverage.txt`. The same R code as in §3.2, pointed at the new coverage file, draws its rule density curve:
@@ -306,7 +307,7 @@ require(ggplot2)
 require(grid)
 require(gridExtra)
 
-data = read.csv(file = "data/ecg0606_1.csv", header = F, sep = ",")
+data = read.csv(file = "ecg0606_1.csv", header = F, sep = ",")
 df = data.frame(time = c(1:length(data$V1)), value = data$V1)
 (p <- ggplot(df, aes(time, value)) + geom_line(lwd = 0.65, color = "blue1") +
   ggtitle("Dataset ECG qtdb 0606 [701-3000] and the best RRA discord") +
